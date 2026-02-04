@@ -1,120 +1,198 @@
-# Drift Detection using EvidentlyAI
+# ML Data Drift Detection with Evidently AI & Valohai | MLOps Monitoring
 
-This repository demonstrates how to detect data drift in a machine learning pipeline using [EvidentlyAI](https://www.evidentlyai.com/) integrated with Valohai. It showcases the steps to preprocess data, train a model, and monitor data drift, with automated retraining triggered upon drift detection. 
+**Automated data drift detection for machine learning models** using [Evidently AI](https://www.evidentlyai.com/) and [Valohai](https://valohai.com/) — with conditional retraining when drift is detected.
+
+---
+
+## Table of Contents
+
+- [What This Project Does](#what-this-project-does)
+- [What is Data Drift?](#what-is-data-drift)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Training Pipeline](#training-pipeline)
+- [Drift Detection Pipeline](#drift-detection-pipeline)
+- [Project Flow](#project-flow)
+- [Getting Started](#getting-started)
+- [Running on Valohai](#running-on-valohai)
+- [Secrets & Environment Variables](#secrets--environment-variables)
+- [Author & Contact](#author--contact)
+
+---
+
+## What This Project Does
+
+This repository shows how to **detect data drift in ML pipelines** with Evidently AI on Valohai. It includes:
+
+- **Data preprocessing** and **model training** (scikit-learn)
+- **Drift monitoring** with Evidently AI reports (JSON, HTML)
+- **Conditional retraining** when drift is detected (with optional human approval)
+
+Use it as a reference for **ML monitoring**, **model reliability**, and **production ML pipelines**.
+
+---
 
 ## What is Data Drift?
 
-Data drift in machine learning refers to the change in input data distribution or the relationship between input and output data over time, which can adversely affect model performance. Monitoring and managing drift is crucial to maintaining model accuracy and reliability in production.
+**Data drift** is when the distribution of input data (or the input–output relationship) changes over time. It can degrade model accuracy in production. **Monitoring and detecting drift** helps you decide when to retrain and keep models reliable.
+
+---
+
+## Features
+
+- Evidently AI integration for **data drift reports**
+- Valohai pipelines: **training** and **inference + drift detection**
+- **Conditional retraining** triggered by drift (with approval step)
+- California Housing dataset example; works with your own data
+- Reports in **JSON** and **HTML** for analysis and dashboards
+
+---
+
+## Tech Stack
+
+| Component    | Technology        |
+| ----------- | ----------------- |
+| Drift detection | Evidently AI   |
+| Orchestration   | Valohai        |
+| ML framework    | scikit-learn   |
+| Data            | pandas         |
+| Language        | Python 3.9     |
+
+---
 
 ## Training Pipeline
 
-This pipeline preprocesses the data and trains the model.
+Preprocesses data and trains the model.
 
-### Pipeline Steps:
+### Steps
 
-1. **Data Preprocessing:**
-   - Load the dataset from Valohai inputs or fetch the California Housing dataset if not available.
-   - Preprocess the data.
-   - Save the processed data to Valohai with an alias.
+1. **Data preprocessing**
+   - Load dataset from Valohai inputs or fetch California Housing if not provided.
+   - Preprocess and save with a Valohai alias.
 
-2. **Model Training:**
-   - Load the preprocessed data.
-   - Train the model using scikit-learn.
-   - Save the trained model with a Valohai alias.
+2. **Model training**
+   - Load preprocessed data, train with scikit-learn, save the model with a Valohai alias.
 
-### Training Pipeline view in Valohai:
+### Pipeline in Valohai
 
-![training_pipeline.png](images/training_pipeline.png)
+![Training pipeline in Valohai](images/training_pipeline.png)
+
+---
 
 ## Drift Detection Pipeline
 
-This pipeline performs inference with the fine-tuned model and detects data drift using EvidentlyAI.
+Runs inference and drift analysis with Evidently AI.
 
-### Pipeline Steps:
+### Steps
 
-1. **Inference and Drift Detection:**
-   - Load the reference dataset, current dataset, and the trained model.
-   - Perform inference on the current dataset.
-   - Generate data drift reports using EvidentlyAI.
-   - Save the drift reports in various formats (JSON, HTML).
+1. **Inference and drift detection**
+   - Load reference data, current data, and trained model.
+   - Run inference on current data.
+   - Generate Evidently AI drift reports (e.g. Data Drift preset).
+   - Save reports (JSON, HTML).
 
-2. **Conditional Retraining:**
-   - Check if drift is detected based on the reports.
-   - If drift is detected, update the status and trigger the retraining pipeline.
-   - If no drift is detected, stop the pipeline.
+2. **Conditional retraining**
+   - Evaluate drift from reports.
+   - If drift is detected: update status and trigger retraining (with approval).
+   - If no drift: stop the pipeline.
 
-### Drift Detection Pipeline view in Valohai:
+### Pipeline in Valohai
 
-![drift_pipeline.png](images/drift_pipeline.png)
+![Drift detection pipeline in Valohai](images/drift_pipeline.png)
 
-## Overall Flow of the Project
+---
 
-1. **Data is preprocessed and stored.**
-2. **Model is trained and evaluated.**
-3. **Inference is performed on new data to detect drift.**
-4. **If drift is detected, the pipeline triggers retraining with human approval.**
-5. **If no drift is detected, the pipeline stops.**
+## Project Flow
 
-### Visual Representation:
+1. **Preprocess** and store data.
+2. **Train** and evaluate the model.
+3. **Run inference** on new data and **detect drift** with Evidently.
+4. **If drift is detected** → trigger retraining (with human approval).
+5. **If no drift** → stop the pipeline.
 
-![flow_chart.png](images/flow_chart.png)
+### Flow overview
+
+![Project flow: preprocessing, training, drift detection, conditional retraining](images/flow_chart.png)
+
+---
+
+## Getting Started
+
+- **Clone** the repo and follow [Running on Valohai](#running-on-valohai).
+- Ensure you have a **Valohai account** and **Evidently** is used as in the code (installed via `valohai.yaml`).
+- For **secrets** (e.g. Valohai API token), see [Secrets & Environment Variables](#secrets--environment-variables).
+
+---
 
 ## Running on Valohai
 
-### Configuring the Repository:
+### 1. Configure the repository
 
-To run this code on Valohai from your terminal, follow these steps:
-
-1. Install Valohai CLI and utilities:
+1. Install Valohai CLI:
    ```bash
    pip install valohai-cli
    ```
-2. Log in to Valohai from the terminal:
+2. Log in:
    ```bash
    vh login
    ```
-3. Create a directory for your project and initialize a Valohai project:
+3. Create and enter a project directory, then create a Valohai project:
    ```bash
    mkdir valohai-evidently-example
    cd valohai-evidently-example
    vh project create
    ```
-   
-4. Clone this repository into your project directory:
+4. Clone this repository into that directory:
    ```bash
-   git clone https://github.com/valohai/evidently-example.git .
+   git clone https://github.com/KuchikiRenji/evidently-drift-detection.git .
    ```
 
-### Running Executions:
-To run individual steps:
+### 2. Run executions (single steps)
 
-   ```bash
-   vh execution run <step-name> --adhoc
-   ```
+```bash
+vh execution run <step-name> --adhoc
+```
 
-Example to run the preprocessing step:
-   ```bash
-   vh execution run preprocess --adhoc
-   ```
-### Running Pipelines:
-To run the entire pipeline:
+Example (preprocess):
 
-   ```bash
-   vh pipeline run <pipeline-name> --adhoc
-   ```
+```bash
+vh execution run preprocess --adhoc
+```
 
-Example to run the training pipeline:
-   ```bash
-   vh pipeline run inference-drift-detection-pipeline --adhoc
-   ```
+### 3. Run pipelines (full flow)
 
-## Working with secrets.
+```bash
+vh pipeline run <pipeline-name> --adhoc
+```
 
-In this project you need to use private token in to use Valohai API in `call-retrain.py`.
+Example (drift detection pipeline):
 
-Note that you should never include the token in your version control. Instead of pasting it directly into your code, we recommend storing it as a secret environment variable.
+```bash
+vh pipeline run inference-drift-detection-pipeline --adhoc
+```
 
-You can add environment variables in a couple of ways in Valohai.
+---
 
-- Add the environment variable when creating an execution from the UI (Create Execution -> Environment Variables). The env variable are only available in the execution where it was created.
-- Add the project environment variable (Project Settings -> "Environment Variables" tab -> Check "Secret" checkbox). In this case, the env variable will be available for all executions of the project.
+## Secrets & Environment Variables
+
+The step `call-retrain.py` uses the **Valohai API** and needs a **private token**. Do not commit the token; use Valohai secrets instead.
+
+**In Valohai you can:**
+
+- Set **environment variables** when creating an execution (Create Execution → Environment Variables). They apply only to that execution.
+- Set **project environment variables** (Project Settings → Environment Variables, mark as **Secret**). They apply to all executions in the project.
+
+---
+
+## Author & Contact
+
+| | |
+|---|---|
+| **Author** | KuchikiRenji |
+| **Email** | [KuchikiRenji@outlook.com](mailto:KuchikiRenji@outlook.com) |
+| **GitHub** | [github.com/KuchikiRenji](https://github.com/KuchikiRenji) |
+| **Discord** | `kuchiki_renji` |
+
+---
+
+*This project demonstrates ML data drift detection and MLOps monitoring with Evidently AI and Valohai.*
